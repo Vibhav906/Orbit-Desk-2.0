@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  Orbit Desk - satellite tracker
+  Team: Vibhav, Samhita, Subash, Suryanshu
+
+  The page you are looking at is the front end: HTML + CSS + JavaScript.
+  It only draws things. All the orbit maths (SGP4) and the downloading of
+  satellite data is done by the Python server in ../backend (see README.md).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit Desk - Satellite Tracker</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+  <h1>Orbit Desk</h1>
+
+  <!-- the picker is up here so on a phone you don't have to scroll down to change satellite -->
+  <div class="sat-row">
+    <label for="satellite-select">Satellite</label>
+    <select id="satellite-select"></select>
+  </div>
+
+  <div class="controls">
+    <button id="pause-button" aria-pressed="false">Pause</button>
+
+    <label>Time speed (1 = real time)
+      <select id="speed-select">
+        <option>1</option>
+        <option>10</option>
+        <option>60</option>
+        <option>100</option>
+        <option>300</option>
+        <option>1000</option>
+      </select>×
+    </label>
+
+    <button id="now-button">Back to now</button>
+    <button id="epoch-button">Jump to data date</button>
+
+    <label>Show path for
+      <select id="orbits-select">
+        <option>1</option>
+        <option selected>2</option>
+        <option>3</option>
+        <option>4</option>
+        <option>5</option>
+      </select>
+      orbits
+    </label>
+  </div>
+  <div id="clock"></div>
+</header>
+
+<main>
+  <section class="left-side">
+    <canvas id="map-canvas" aria-label="World map with satellite positions"></canvas>
+    <div class="legend">
+      <b class="sun">Gold</b> = in sunlight, <b class="ecl">violet</b> = in Earth’s shadow.
+      Faint line = where it has already been. Dashed circle = the area it can see from up there.
+      The dark part of the map is night, and the yellow glow is city lights.
+      Click a dot to pick a satellite.
+    </div>
+
+    <details class="loader" open>
+      <summary>Load more satellites</summary>
+      <p class="small-note">
+        Satellites are described by "TLE" data: a few lines of numbers.
+        You can get them from celestrak.org.
+      </p>
+
+      <!-- one box for everything -->
+      <textarea id="search-box" placeholder="Paste a TLE (or OMM JSON) here, or type a NORAD number (25544), a launch ID (1998-067) or a name (NOAA 19)" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="search-button">Search / load</button>
+        <input type="file" id="file-input" aria-label="Upload a TLE file">
+      </div>
+
+      <div class="row">
+        <select id="group-select" aria-label="Group of satellites">
+          <option value="stations">Space stations</option>
+          <option value="visual">Bright satellites</option>
+          <option value="weather">Weather</option>
+          <option value="gps-ops">GPS</option>
+          <option value="geo">Geostationary</option>
+        </select>
+        <button id="load-group-button">Load group</button>
+      </div>
+
+      <p id="message"></p>
+    </details>
+
+    <h2>3D view of the path</h2>
+    <div class="globe-bar">
+      <label><input type="checkbox" id="follow-box" checked> Follow the satellite</label>
+      <button id="globe-reset">Reset view</button>
+      <span class="hint">Drag to turn the Earth, scroll or pinch to zoom. Heights are to scale.</span>
+    </div>
+    <canvas id="globe-canvas" aria-label="3D globe showing the satellite and its path"></canvas>
+
+    <div class="charts">
+      <figure>
+        <figcaption>Height above Earth (km)</figcaption>
+        <canvas id="altitude-chart" aria-label="Chart of height over time"></canvas>
+      </figure>
+      <figure>
+        <figcaption>Speed (km/s)</figcaption>
+        <canvas id="speed-chart" aria-label="Chart of speed over time"></canvas>
+      </figure>
+    </div>
+  </section>
+
+  <aside>
+    <h2>Right now</h2>
+    <dl id="live-info"></dl>
+
+    <h2>Orbit</h2>
+    <dl id="orbit-info"></dl>
+
+    <h2>Path over the ground</h2>
+    <dl id="ground-path-info"></dl>
+
+    <h2>When it crosses the equator (going north)</h2>
+    <table id="equator-table"></table>
+
+    <h2>Is the data fresh?</h2>
+    <div id="data-age-info"></div>
+
+  </aside>
+</main>
+
+<footer>Made by Vibhav, Samhita, Subash and Suryanshu</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
